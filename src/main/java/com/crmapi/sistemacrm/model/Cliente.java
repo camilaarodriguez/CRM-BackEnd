@@ -5,9 +5,13 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "clientes")
@@ -27,8 +31,17 @@ public class Cliente {
     @Column(nullable = false, length = 150)
     private String email;
 
-    @Column(length = 20)
+    @Column(nullable = false, unique = true, length = 20)
     private String telefone;
+
+    @Column(unique = true, length = 18)
+    private String documento;
+
+    @Column(length = 150)
+    private String empresa;
+
+    @Column(columnDefinition = "TEXT")
+    private String observacoes;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vendedor_id")
@@ -47,6 +60,12 @@ public class Cliente {
 
     @Column(name = "atualizado_em")
     private LocalDateTime atualizadoEm;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @OneToMany(mappedBy = "cliente", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Conversa> conversas = new ArrayList<>();
 
     @PrePersist
     protected void aoPersistir() {
